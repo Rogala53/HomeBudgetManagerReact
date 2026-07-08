@@ -1,19 +1,58 @@
-import type { ExpenseDTO } from "@exchange/types";
+import type { Expense } from "@exchange/types";
 import type { IExpenseService } from "./IExpenseService.js";
-import { Collection, ObjectId } from "mongodb";
+import { Collection, ObjectId, Double } from "mongodb";
 export class ExpenseService implements IExpenseService {
     constructor(private expenseCollection: Collection) {}
-    async addExpense(dto: ExpenseDTO): Promise<void> {
-        throw new Error("Method not implemented.");
+    async addExpense(expense: Expense): Promise<void> {
+        console.log('adding expense started');
+        if (expense.value < 0) {
+            throw new Error('Cost of expense cannot be lower than zero');
+        }
+        const result = await this.expenseCollection.insertOne({
+            value: new Double(expense.value),
+            date: expense.date,
+            category: expense.category,
+            description: expense.description
+        });
+        console.log(`Inserting success --> ${result.acknowledged}`);
     }
     async removeExpense(id: ObjectId): Promise<void> {
         throw new Error("Method not implemented.");
     }
-    async updateExpense(dto: ExpenseDTO): Promise<void> {
+    async updateExpense(dto: Expense): Promise<void> {
         throw new Error("Method not implemented.");
     }
-    async getExpenses(): Promise<[ExpenseDTO]> {
-        await this.expenseCollection.find();
+
+    async getExpenses(): Promise<Expense[]> {
+        console.log('get expenses started');
+        const documents = await this.expenseCollection.find().toArray();
+        if (!documents) {
+            throw new Error('error during getting expenses from db');
+        } else if (documents.length === 0) {
+            throw new Error('expenses array is empty');
+        }
+        const expenses: Expense[] = [];
+        documents.forEach((doc) => {
+            let category, desc: string = '';
+            
+            if (doc.category) {
+                category = doc.category;
+            }
+            if (doc.description) {
+                desc = doc.description;
+            }
+            const expense: Expense = {
+                value: doc.value,
+                date: doc.date,
+                category: category,
+                description: desc
+            }
+
+            expenses.push(expense);
+        })
+
+        return expenses;
+
     }
 
     

@@ -4,15 +4,5 @@ const url = process.env.URL;
 if (!url) {
     throw new Error('No db url in env');
 }
-export const client = new MongoClient(url);
-function testConnection(client) {
-    try {
-        client.connect();
-        client.close();
-        return true;
-    }
-    catch (err) {
-        return false;
-    }
-}
+export const db = new MongoClient(url).db('hbm');
 //# sourceMappingURL=connection.js.map

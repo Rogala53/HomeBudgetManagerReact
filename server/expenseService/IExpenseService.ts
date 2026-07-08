@@ -1,8 +1,8 @@
-import type { ExpenseDTO } from "@exchange/types";
+import type { Expense } from "@exchange/types";
 import { ObjectId } from "mongodb";
 export interface IExpenseService {
-    addExpense(dto: ExpenseDTO): Promise<void>;
+    addExpense(dto: Expense): Promise<void>;
     removeExpense(id: ObjectId): Promise<void>;
-    updateExpense(dto: ExpenseDTO): Promise<void>;
-    getExpenses(): Promise<[ExpenseDTO]>;
+    updateExpense(dto: Expense): Promise<void>;
+    getExpenses(): Promise<Expense[]>;
 }

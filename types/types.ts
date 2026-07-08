@@ -1,13 +1,13 @@
-export interface IncomeDTO {
+export interface Income {
     value: number,
     date: Date,
     category: string,
-    desc: string
+    description: string
 }
 
-export interface ExpenseDTO {
+export interface Expense {
     value: number,
     date: Date,
     category: string,
-    desc: string
+    description: string
 }

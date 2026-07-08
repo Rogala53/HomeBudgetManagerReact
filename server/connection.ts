@@ -6,4 +6,4 @@ if (!url) {
     throw new Error('No db url in env');
 }
 
-export const client = new MongoClient(url).db('hbm');
+export const db = new MongoClient(url).db('hbm');
