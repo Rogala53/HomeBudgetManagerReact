@@ -17,10 +17,31 @@ export class ExpenseService implements IExpenseService {
         console.log(`Inserting success --> ${result.acknowledged}`);
     }
     async removeExpense(id: ObjectId): Promise<void> {
-        throw new Error("Method not implemented.");
+        console.log('removing expense started');
+        const result = await this.expenseCollection.deleteOne({
+            _id: id
+        });
+        if (!result.acknowledged) {
+            throw new Error('removing expense failed');
+        }
+        console.log('removing expense successfull');
     }
-    async updateExpense(dto: Expense): Promise<void> {
-        throw new Error("Method not implemented.");
+
+    async updateExpense(id: ObjectId, expense: Expense): Promise<void> {
+        console.log(`updating expense ${id} started`);
+        const result = await this.expenseCollection.updateOne({
+            _id: id
+        }, {
+            value: new Double(expense.value),
+            date: expense.date,
+            category: expense.category,
+            description: expense.description
+        });
+
+        if (!result.acknowledged) {
+            throw new Error(`updating expense ${id} failed`);
+        }
+        console.log(`updating expense ${id} successfull`);
     }
 
     async getExpenses(): Promise<Expense[]> {

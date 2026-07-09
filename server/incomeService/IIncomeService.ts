@@ -2,8 +2,8 @@ import type { Income } from "@exchange/types";
 import { ObjectId } from "mongodb";
 
 export interface IIncomeService {
-    addIncome(dto: Income): Promise<void>;
+    addIncome(income: Income): Promise<void>;
     removeIncome(id: ObjectId): Promise<void>;
-    updateIncome(dto: Income): Promise<void>;
+    updateIncome(id: ObjectId, income: Income): Promise<void>;
     getIncomes(): Promise<Income[]>;
 }
