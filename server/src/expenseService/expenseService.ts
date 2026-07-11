@@ -1,6 +1,8 @@
 import type { Expense } from "@exchange/types";
 import type { IExpenseService } from "./IExpenseService.js";
 import { Collection, ObjectId, Double } from "mongodb";
+import type { WithId} from "mongodb";
+
 export class ExpenseService implements IExpenseService {
     constructor(private expenseCollection: Collection) {}
     async addExpense(expense: Expense): Promise<void> {
@@ -27,10 +29,10 @@ export class ExpenseService implements IExpenseService {
         console.log('removing expense successfull');
     }
 
-    async updateExpense(id: ObjectId, expense: Expense): Promise<void> {
-        console.log(`updating expense ${id} started`);
+    async updateExpense(expense: WithId<Expense>): Promise<void> {
+        console.log(`updating expense ${expense._id} started`);
         const result = await this.expenseCollection.updateOne({
-            _id: id
+            _id: expense._id
         }, {
             value: new Double(expense.value),
             date: expense.date,
@@ -39,12 +41,12 @@ export class ExpenseService implements IExpenseService {
         });
 
         if (!result.acknowledged) {
-            throw new Error(`updating expense ${id} failed`);
+            throw new Error(`updating expense ${expense._id} failed`);
         }
-        console.log(`updating expense ${id} successfull`);
+        console.log(`updating expense ${expense._id} successfull`);
     }
 
-    async getExpenses(): Promise<Expense[]> {
+    async getExpenses(): Promise<WithId<Expense>[]> {
         console.log('get expenses started');
         const documents = await this.expenseCollection.find().toArray();
         if (!documents) {
@@ -52,7 +54,7 @@ export class ExpenseService implements IExpenseService {
         } else if (documents.length === 0) {
             throw new Error('expenses array is empty');
         }
-        const expenses: Expense[] = [];
+        const expenses: WithId<Expense>[] = [];
         documents.forEach((doc) => {
             let category, desc: string = '';
             
@@ -62,7 +64,8 @@ export class ExpenseService implements IExpenseService {
             if (doc.description) {
                 desc = doc.description;
             }
-            const expense: Expense = {
+            const expense: WithId<Expense> = {
+                _id: doc._id,
                 value: doc.value,
                 date: doc.date,
                 category: category,

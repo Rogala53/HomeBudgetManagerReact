@@ -1,5 +1,6 @@
 import type { Income } from "@exchange/types";
 import { ObjectId, Collection, Double } from "mongodb";
+import type { WithId } from "mongodb";
 import type { IIncomeService } from "./IIncomeService.js";
 
 export class IncomeService implements IIncomeService {
@@ -27,11 +28,11 @@ export class IncomeService implements IIncomeService {
         }
         console.log("removing income successfull");
     }
-    async updateIncome(id: ObjectId, income: Income): Promise<void> {
-        console.log(`updating income ${id} started`);
+    async updateIncome(income: WithId<Income>): Promise<void> {
+        console.log(`updating income ${income._id} started`);
         const result = await this.incomeCollection.updateOne(
             {
-                _id: id,
+                _id: income._id,
             },
             {
                 value: new Double(income.value),
@@ -42,11 +43,11 @@ export class IncomeService implements IIncomeService {
         );
 
         if (!result.acknowledged) {
-            throw new Error(`updating income ${id} failed`);
+            throw new Error(`updating income ${income._id} failed`);
         }
-        console.log(`updating income ${id} successfull`);
+        console.log(`updating income ${income._id} successfull`);
     }
-    async getIncomes(): Promise<Income[]> {
+    async getIncomes(): Promise<WithId<Income>[]> {
         console.log("get incomes started");
         const documents = await this.incomeCollection.find().toArray();
         if (!documents) {
@@ -54,7 +55,7 @@ export class IncomeService implements IIncomeService {
         } else if (documents.length === 0) {
             throw new Error("incomes array is empty");
         }
-        const incomes: Income[] = [];
+        const incomes: WithId<Income>[] = [];
         documents.forEach((doc) => {
             let category,
                 desc: string = "";
@@ -65,7 +66,8 @@ export class IncomeService implements IIncomeService {
             if (doc.description) {
                 desc = doc.description;
             }
-            const income: Income = {
+            const income: WithId<Income> = {
+                _id: doc._id,
                 value: doc.value,
                 date: doc.date,
                 category: category,

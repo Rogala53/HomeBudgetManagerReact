@@ -1,9 +1,9 @@
 import type { Expense } from "@exchange/types";
 import { db } from "./connection.js";
-import { ExpenseService } from "./expenseService/expenseService.js";
+import { ExpenseService } from "./src/expenseService/expenseService.js";
 
 const expService = new ExpenseService(db.collection('expense'));
-const expenseTest = {
+const expenseTest: Expense = {
     value: 5.02,
     date: new Date(),
     category: 'Food',
@@ -13,5 +13,4 @@ const expenseTest = {
 console.log(Date.now());
 await expService.addExpense(expenseTest);
 const expenses = await expService.getExpenses();
-
-console.log(expenses[0]);
+console.log(expenses);
