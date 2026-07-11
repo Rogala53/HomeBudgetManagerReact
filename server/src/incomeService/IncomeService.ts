@@ -33,13 +33,14 @@ export class IncomeService implements IIncomeService {
         const result = await this.incomeCollection.updateOne(
             {
                 _id: income._id,
-            },
-            {
-                value: new Double(income.value),
-                date: income.date,
-                category: income.category,
-                description: income.description,
-            },
+            }, {
+                $set: {
+                    value: new Double(income.value),
+                    date: income.date,
+                    category: income.category,
+                    description: income.description,
+                },
+            }
         );
 
         if (!result.acknowledged) {
