@@ -34,10 +34,12 @@ export class ExpenseService implements IExpenseService {
         const result = await this.expenseCollection.updateOne({
             _id: expense._id
         }, {
+            $set: {
             value: new Double(expense.value),
             date: expense.date,
             category: expense.category,
             description: expense.description
+            }
         });
 
         if (!result.acknowledged) {
@@ -52,7 +54,7 @@ export class ExpenseService implements IExpenseService {
         if (!documents) {
             throw new Error('error during getting expenses from db');
         } else if (documents.length === 0) {
-            throw new Error('expenses array is empty');
+            return [];
         }
         const expenses: WithId<Expense>[] = [];
         documents.forEach((doc) => {

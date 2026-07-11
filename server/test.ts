@@ -14,3 +14,11 @@ console.log(Date.now());
 await expService.addExpense(expenseTest);
 const expenses = await expService.getExpenses();
 console.log(expenses);
+const expenseFromDb = expenses[0];
+if (expenseFromDb) {
+    expenseFromDb.value = 500;
+    await expService.updateExpense(expenseFromDb);
+    console.log(await expService.getExpenses());
+    await expService.removeExpense(expenseFromDb._id);
+    console.log(await expService.getExpenses());
+}
