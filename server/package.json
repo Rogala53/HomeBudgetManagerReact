@@ -4,10 +4,9 @@
   "description": "",
   "main": "dist/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "build": "npx tsc",
     "start": "npm run build && npx nodemon",
-    "runtest": "npm run build && node dist/test.js"
+    "test": "npm run build && node dist/test.js"
   },
   "keywords": [],
   "author": "",

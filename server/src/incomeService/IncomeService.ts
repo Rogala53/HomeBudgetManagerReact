@@ -2,13 +2,15 @@ import type { Income } from "@exchange/types";
 import { ObjectId, Collection, Double } from "mongodb";
 import type { WithId } from "mongodb";
 import type { IIncomeService } from "./IIncomeService.js";
+import { ValidationError } from "../errors/validationError.js";
+import { DbError } from "../errors/dbError.js";
 
 export class IncomeService implements IIncomeService {
-    constructor(private readonly incomeCollection: Collection) {}
+    constructor(private readonly incomeCollection: Collection) { }
     async addIncome(income: Income): Promise<void> {
         console.log("adding income started");
         if (income.value < 0) {
-            throw new Error("Cost of income cannot be lower than zero");
+            throw new ValidationError("Cost of income cannot be lower than zero");
         }
         const result = await this.incomeCollection.insertOne({
             value: new Double(income.value),
@@ -23,8 +25,12 @@ export class IncomeService implements IIncomeService {
         const result = await this.incomeCollection.deleteOne({
             _id: id,
         });
+
+        if (result.deletedCount === 0) {
+            throw new ValidationError('No document with this id found');
+        }
         if (!result.acknowledged) {
-            throw new Error("removing income failed");
+            throw new DbError("removing income failed");
         }
         console.log("removing income successfull");
     }
@@ -34,17 +40,19 @@ export class IncomeService implements IIncomeService {
             {
                 _id: income._id,
             }, {
-                $set: {
-                    value: new Double(income.value),
-                    date: income.date,
-                    category: income.category,
-                    description: income.description,
-                },
-            }
+            $set: {
+                value: new Double(income.value),
+                date: income.date,
+                category: income.category,
+                description: income.description,
+            },
+        }
         );
-
+        if (result.matchedCount === 0) {
+            throw new ValidationError(`Expense ${income._id} not found`);
+        }
         if (!result.acknowledged) {
-            throw new Error(`updating income ${income._id} failed`);
+            throw new DbError(`updating income ${income._id} failed`);
         }
         console.log(`updating income ${income._id} successfull`);
     }
@@ -52,9 +60,9 @@ export class IncomeService implements IIncomeService {
         console.log("get incomes started");
         const documents = await this.incomeCollection.find().toArray();
         if (!documents) {
-            throw new Error("error during getting incomes from db");
+            throw new DbError("error during getting incomes from db");
         } else if (documents.length === 0) {
-            throw new Error("incomes array is empty");
+            return [];
         }
         const incomes: WithId<Income>[] = [];
         documents.forEach((doc) => {
