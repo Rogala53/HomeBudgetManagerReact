@@ -1,9 +1,9 @@
 import { MongoClient } from "mongodb";
 import 'dotenv/config';
 
-const url = process.env.URL;
-if (!url) {
-    throw new Error('No db url in env');
+const uri = process.env.URI;
+if (!uri) {
+    throw new Error('No db uri in env');
 }
 
-export const db = new MongoClient(url).db('hbm');
+export const db = new MongoClient(uri).db('hbm');

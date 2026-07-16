@@ -20,15 +20,14 @@ app.use(express.json());
 
 app.get("/values", async (req, res) => {
   try {
-    const incomes = await incomeService.getIncomes();
-    const expenses = await expenseService.getExpenses();
-    res.writeHead(200);
+    const requests = await Promise.allSettled([await incomeService.getIncomes(), await expenseService.getExpenses()]);
+    const incomes = await requests[0];
+    const expenses = await requests[1];
+
     res.setHeader('Content-Type', 'application/json');
     res.json({incomes: incomes, expenses: expenses});
   } catch(err) {
-    if (err instanceof ValidationError) {
-      res.writeHead(400,`${err.name}: ${err.message}`);
-    } else if (err instanceof DbError) {
+    if (err instanceof DbError) {
       res.writeHead(500, `${err.name}: ${err.message}`);
     } else {
       res.writeHead(500, 'Undefined server error');
@@ -39,20 +38,41 @@ app.get("/values", async (req, res) => {
 
 });
 
-app.post("/expense", (req, res) => {
+app.post("/expense", async (req, res) => {
   try {
-    if (!req.accepts('application/json')) {
-      throw new RequestError('Client doesn\'t accept json response');
+    if (req.header('Content-Type') !== 'application/json') {
+      throw new RequestError('Server accepts json content');
     }
-    const data = req.body;
-    //TODO convert body request on Expense object and send to service
+    const data = req.body; // Date is send as unix timestamp
+
+    if (!data.value) {
+      throw new RequestError('Value is missing');
+    }
+    if (!data.date) {
+      throw new RequestError('Date value is missing');
+    }
+    
+    const category = data.category ?? '';
+    const desc = data.description ?? '';
+
+    
+    const expenseToAdd: Expense = {
+      value: data.value,
+      date: new Date(Number(data.date)),
+      category: category,
+      description: desc
+    }
+    console.log(expenseToAdd);
+
+    await expenseService.addExpense(expenseToAdd);
+    res.sendStatus(201);
 } catch (err) {
   if (err instanceof RequestError || err instanceof ValidationError) {
     res.writeHead(400, `${err.name}: ${err.message}`);
-  }
-  else if (err instanceof DbError) {
+  } else if (err instanceof DbError) {
     res.writeHead(500, `${err.name}: ${err.message}`);
   } else {
+    console.log(err);
     res.writeHead(500, 'Undefined server error');
   }
 } finally {

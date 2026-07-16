@@ -2,6 +2,7 @@ import type { Expense } from "@exchange/types";
 import type { IExpenseService } from "./IExpenseService.js";
 import { Collection, ObjectId, Double } from "mongodb";
 import type { WithId } from "mongodb";
+import { MongoServerError } from "mongodb";
 import { DbError } from "../errors/dbError.js";
 import { ValidationError } from "../errors/validationError.js";
 
@@ -12,16 +13,21 @@ export class ExpenseService implements IExpenseService {
         if (expense.value < 0) {
             throw new ValidationError('Cost of expense cannot be lower than zero');
         }
-        const result = await this.expenseCollection.insertOne({
-            value: new Double(expense.value),
-            date: expense.date,
-            category: expense.category,
-            description: expense.description
+        try {
+            await this.expenseCollection.insertOne({
+                value: new Double(expense.value),
+                date: expense.date,
+                category: expense.category,
+                description: expense.description
         });
-        if (!result.acknowledged) {
-            throw new DbError(`Adding expense failed`);
-        } else {
-            console.log(`Adding expense successfull, objectId: ${result.insertedId}`);
+        } catch (err) {
+            if (err instanceof MongoServerError) {
+                if (err.code === 121) {
+                    throw new ValidationError(err.errmsg);
+                }
+            } else {
+                throw err;
+            }
         }
     }
     async removeExpense(id: ObjectId): Promise<void> {
