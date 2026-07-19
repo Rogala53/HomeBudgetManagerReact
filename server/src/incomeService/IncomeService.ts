@@ -1,6 +1,7 @@
 import type { Income } from "@exchange/types";
 import { ObjectId, Collection, Double } from "mongodb";
 import type { WithId } from "mongodb";
+import { MongoServerError } from "mongodb";
 import type { IIncomeService } from "./IIncomeService.js";
 import { ValidationError } from "../errors/validationError.js";
 import { DbError } from "../errors/dbError.js";
@@ -12,13 +13,26 @@ export class IncomeService implements IIncomeService {
         if (income.value < 0) {
             throw new ValidationError("Cost of income cannot be lower than zero");
         }
-        const result = await this.incomeCollection.insertOne({
-            value: new Double(income.value),
-            date: income.date,
-            category: income.category,
-            description: income.description,
-        });
-        console.log(`Inserting success --> ${result.acknowledged}`);
+        try {
+            await this.incomeCollection.insertOne({
+                value: new Double(income.value),
+                date: new Date(income.date),
+                category: income.category,
+                description: income.description,
+            });
+        } catch (err) {
+            if (err instanceof MongoServerError) {
+                if (err.code === 121) {
+                    throw new ValidationError(err.errmsg);
+                }
+
+                throw new DbError(err.errmsg);
+
+            }
+            else {
+                throw err;
+            }
+        }
     }
     async removeIncome(id: ObjectId): Promise<void> {
         console.log("removing income started");
@@ -28,28 +42,30 @@ export class IncomeService implements IIncomeService {
 
         if (result.deletedCount === 0) {
             throw new ValidationError('No document with this id found');
+        } else {
+            console.log(`removing income ${id} successfull`);
         }
         if (!result.acknowledged) {
-            throw new DbError("removing income failed");
+            throw new DbError(`removing income ${id} failed`);
         }
-        console.log("removing income successfull");
+        
     }
     async updateIncome(income: WithId<Income>): Promise<void> {
         console.log(`updating income ${income._id} started`);
         const result = await this.incomeCollection.updateOne(
             {
-                _id: income._id,
+                _id: new ObjectId(income._id),
             }, {
             $set: {
                 value: new Double(income.value),
-                date: income.date,
+                date: new Date(income.date),
                 category: income.category,
                 description: income.description,
             },
         }
         );
         if (result.matchedCount === 0) {
-            throw new ValidationError(`Expense ${income._id} not found`);
+            throw new ValidationError(`Income ${income._id} not found`);
         }
         if (!result.acknowledged) {
             throw new DbError(`updating income ${income._id} failed`);

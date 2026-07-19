@@ -16,18 +16,21 @@ export class ExpenseService implements IExpenseService {
         try {
             await this.expenseCollection.insertOne({
                 value: new Double(expense.value),
-                date: expense.date,
+                date: new Date(expense.date),
                 category: expense.category,
                 description: expense.description
-        });
+            });
         } catch (err) {
             if (err instanceof MongoServerError) {
                 if (err.code === 121) {
                     throw new ValidationError(err.errmsg);
                 }
-            } else {
-                throw err;
+
+                throw new DbError(err.errmsg);
+
             }
+
+            throw err;
         }
     }
     async removeExpense(id: ObjectId): Promise<void> {
@@ -35,65 +38,66 @@ export class ExpenseService implements IExpenseService {
         const result = await this.expenseCollection.deleteOne({
             _id: id
         });
+
         if (result.deletedCount === 0) {
             throw new ValidationError('No document with this id found');
         }
         if (!result.acknowledged) {
             throw new DbError(`removing expense ${id} failed`);
         }
-        console.log(`removing expense ${id} successfull`);
-    }
-    async updateExpense(expense: WithId<Expense>): Promise<void> {
-        console.log(`updating expense ${expense._id} started`);
-        const result = await this.expenseCollection.updateOne({
-            _id: expense._id
-        }, {
-            $set: {
-                value: new Double(expense.value),
-                date: expense.date,
-                category: expense.category,
-                description: expense.description
-            }
-        });
-        if (result.matchedCount === 0) {
-            throw new ValidationError(`Expense ${expense._id} not found`);
-        }
-        if (!result.acknowledged) {
-            throw new DbError(`updating expense ${expense._id} failed`);
-        }
-        console.log(`updating expense ${expense._id} successfull`);
     }
 
-    async getExpenses(): Promise<WithId<Expense>[]> {
-        console.log('get expenses started');
-        const documents = await this.expenseCollection.find().toArray();
-        if (!documents) {
-            throw new DbError('error during getting expenses from db');
-        } else if (documents.length === 0) {
-            return [];
+    async updateExpense(expense: WithId<Expense>): Promise < void> {
+    console.log(`updating expense ${expense._id} started`);
+    const result = await this.expenseCollection.updateOne({
+        _id: new ObjectId(expense._id)
+    }, {
+        $set: {
+            value: new Double(expense.value),
+            date: new Date(expense.date),
+            category: expense.category,
+            description: expense.description
         }
-        const expenses: WithId<Expense>[] = [];
-        documents.forEach((doc) => {
-            let category, desc: string = '';
+    });
+    if(result.matchedCount === 0) {
+    throw new ValidationError(`Expense ${expense._id} not found`);
+}
+if (!result.acknowledged) {
+    throw new DbError(`updating expense ${expense._id} failed`);
+}
+console.log(`updating expense ${expense._id} successfull`);
+    }
 
-            if (doc.category) {
-                category = doc.category;
-            }
-            if (doc.description) {
-                desc = doc.description;
-            }
-            const expense: WithId<Expense> = {
-                _id: doc._id,
-                value: doc.value,
-                date: doc.date,
-                category: category,
-                description: desc
-            }
+    async getExpenses(): Promise < WithId < Expense > [] > {
+    console.log('get expenses started');
+    const documents = await this.expenseCollection.find().toArray();
+    if(!documents) {
+        throw new DbError('error during getting expenses from db');
+    } else if(documents.length === 0) {
+    return [];
+}
+const expenses: WithId<Expense>[] = [];
+documents.forEach((doc) => {
+    let category, desc: string = '';
 
-            expenses.push(expense);
-        })
+    if (doc.category) {
+        category = doc.category;
+    }
+    if (doc.description) {
+        desc = doc.description;
+    }
+    const expense: WithId<Expense> = {
+        _id: doc._id,
+        value: doc.value,
+        date: doc.date,
+        category: category,
+        description: desc
+    }
 
-        return expenses;
+    expenses.push(expense);
+})
+
+return expenses;
 
     }
 
