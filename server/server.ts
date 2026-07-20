@@ -1,4 +1,4 @@
-import express, { type Request } from "express";
+import express from "express";
 import cors from "cors";
 import { db } from "./connection.js";
 import { ExpenseService } from "./src/expenseService/expenseService.js";
