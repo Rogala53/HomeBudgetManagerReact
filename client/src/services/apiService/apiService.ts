@@ -1,5 +1,5 @@
 import type { Income, Expense } from "@exchange/types";
-import type { Values, GetValuesDTO } from "../types";
+import type { Values, GetValuesDTO } from "../../types";
 import type { IApiService } from "./IApiService";
 import type { WithId } from "mongodb";
 

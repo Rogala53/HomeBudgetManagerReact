@@ -16,3 +16,20 @@ export interface Values {
     incomes: WithId<Income>[],
     expenses: WithId<Expense>[]
 }
+
+// export const expenseCategories = [
+//     'Food',
+//     'Bills',
+//     'Entertainment',
+//     'Transport',
+//     'Clothing',
+//     'Education',
+//     'Health',
+//     'Other'
+// ];
+
+// export const incomeCategories = [
+//     'Work',
+//     'Sale',
+//     'Donation'
+// ];

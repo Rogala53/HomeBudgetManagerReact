@@ -7,3 +7,5 @@ if (!uri) {
 }
 
 export const db = new MongoClient(uri).db('hbm');
+
+// console.log(db.listCollections());
