@@ -58,6 +58,7 @@
     flex-direction: row;
     justify-content: space-between;
     flex-wrap: wrap;
+    flex-grow: 1;
 }
 .chart-container {
     width: 35%;
@@ -78,6 +79,7 @@
     background-color: #fff;
     display: inline-block;
     padding: 20px;
+    box-shadow: 5px 5px 10px 0px rgba(0, 0, 0, 0.25);
 }
 
 
@@ -116,7 +118,14 @@
     position: relative;
     top: 2px;
 }
-
+.month-status-container {
+    box-shadow: 5px 5px 10px 0px rgba(0, 0, 0, 0.25);
+}
 .month-status-container > .animated-number-currency {
     top: 1.5px;
+    
+}
+
+#months-container {
+    width: 50%;
 }
