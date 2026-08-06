@@ -4,12 +4,29 @@ import type { Income, Expense } from "@exchange/types";
 import { ApiService } from "../services/apiService/apiService";
 import type { WithId } from "mongodb";
 import { AnimatedNumberComp } from "../components/AnimatedNumber";
-import { Legend, Title, Chart, ArcElement, Tooltip, CategoryScale, LinearScale, PointElement, LineElement, Ticks } from "chart.js";
+import {
+    Legend,
+    Title,
+    Chart,
+    ArcElement,
+    Tooltip,
+    CategoryScale,
+    LinearScale,
+    PointElement,
+    LineElement,
+} from "chart.js";
 import { Line, Pie } from "react-chartjs-2";
 import SlotCounter from "react-slot-counter";
-import { months } from "../months"
+import { months } from "../months";
 
 Chart.register(Legend, Title, ArcElement, Tooltip, CategoryScale, LinearScale, PointElement, LineElement);
+
+
+const formatNumber = (num: number) => {
+    return new Intl.NumberFormat('en-US', {
+        signDisplay: 'always'
+    }).format(num);
+};
 
 export default function Dashboard() {
     const [isLoading, setIsLoading] = useState(true);
@@ -99,33 +116,69 @@ export default function Dashboard() {
             }
         }
     }
-    const monthStatusElement = document.querySelector(".month-status-container");
-    const plusElement = document.querySelector(".month-status-plus");
-    if (monthStatusElement && plusElement) {
-        const spans = monthStatusElement.querySelectorAll("span");
-        for (const span of spans) {
-            if (monthStatus >= 0) {
-                span.classList.add("green");
-                plusElement.classList.add("show");
-            } else {
-                span.classList.add("red");
-                plusElement.classList.add("hide");
+
+    const monthStatusElement = document.querySelector('.month-status');
+    const monthStatusSpan = document.querySelector('.month-status-currency');
+
+    if (monthStatusElement) {
+        if (monthStatus >= 0) {
+            monthStatusElement.classList.add('green');
+            if (monthStatusSpan) {
+                monthStatusSpan.classList.add('green')
+            }
+
+        } else {
+            monthStatusElement.classList.add('red');
+            if (monthStatusSpan) {
+                monthStatusSpan.classList.add('red');
             }
         }
     }
 
+    const totalStatusElement = document.querySelector(".total-status");
+    const totalStatusSpan = document.querySelector(".total-status-currency");
+    const totalStatus = totalIncomeValue - totalExpenseValue;
+    if (totalStatusElement) {
+        if (totalStatus >= 0) {
+            totalStatusElement.classList.add("green");
+            if (totalStatusSpan) {
+                totalStatusSpan.classList.add("green");
+            }
+        } else {
+            totalStatusElement.classList.add("red");
+            if (totalStatusSpan) {
+                totalStatusSpan.classList.add("red");
+            }
+        }
+    }
 
-    console.log('total income by month in this year: ', totalIncomesByMonth);
-    console.log('total expenses by month in this year: ', totalexpensesByMonth);
-    console.log('months ', months);
+    console.log("total income by month in this year: ", totalIncomesByMonth);
+    console.log("total expenses by month in this year: ", totalexpensesByMonth);
+    console.log("months ", months);
 
     return (
         <div className="dashboard-container">
-            <h1>Podsumowanie</h1>
+            <div className="total-values-container">
+                {/* <AnimatedNumberComp value={totalExpenseValue} name={"Wydatki"} />
+                    <AnimatedNumberComp value={totalIncomeValue} name={"Przychody"} /> */}
+                <div className="month-status-container">
+                    <h3>Status miesiąca</h3>
+                    <SlotCounter value={formatNumber(monthStatus)} containerClassName="month-status" />
+                    <span className="month-status-currency"> zł</span>
+                </div>
+            </div>
             <div className="charts-wrapper">
-                <div className="chart-container">
-                    <h3>Ogólnie</h3>
+                <div className="chart-container total-status-container">
+                    <h2>Łącznie</h2>
+                    <SlotCounter value={formatNumber(totalStatus)} containerClassName="total-status" />
+                    <span className="total-status-currency"> zł</span>
+
                     <Pie
+                        options={{
+                            animation: {
+                                animateScale: true,
+                            },
+                        }}
                         data={{
                             labels: ["Przychody", "Wydatki"],
                             datasets: [
@@ -140,11 +193,12 @@ export default function Dashboard() {
                     />
                 </div>
                 <div className="chart-container" id="months-container">
-                    <h3>Rok {currentYear}</h3>
+                    <h2>Rok {currentYear}</h2>
+                    <h3></h3>
                     <Line
                         options={{
                             responsive: true,
-                            maintainAspectRatio: true
+                            maintainAspectRatio: true,
                         }}
                         data={{
                             labels: months,
@@ -153,23 +207,29 @@ export default function Dashboard() {
                                     backgroundColor: "rgb(47, 209, 14)",
                                     label: "Przychody",
                                     data: Array.from(totalIncomesByMonth.values()),
-                                    borderColor: "rgb(47, 209, 14)"
+                                    borderColor: "rgb(47, 209, 14)",
                                 },
                                 {
                                     backgroundColor: "rgb(216,27,96)",
                                     label: "Wydatki",
                                     data: Array.from(totalexpensesByMonth.values()),
-                                    borderColor: "rgb(216,27,96)"
-                                }
-                            
+                                    borderColor: "rgb(216,27,96)",
+                                },
                             ],
-                        
                         }}
                     />
                 </div>
                 <div className="chart-container">
                     <h3>Wydatki</h3>
                     <Pie
+                        options={{
+                            plugins: {
+                                legend: {
+                                    position: "right",
+                                    align: "start",
+                                },
+                            },
+                        }}
                         data={{
                             labels: Array.from(expenseCategoriesValue.keys()),
                             datasets: [
@@ -185,7 +245,7 @@ export default function Dashboard() {
                                         "rgb(216,27,96)",
                                     ],
                                     label: "Suma",
-                                    data: [totalIncomeValue, totalExpenseValue], 
+                                    data: Array.from(expenseCategoriesValue.values()),
                                     // tu powinny być wydatki na kategorie
                                     borderWidth: 0,
                                 },
@@ -193,16 +253,39 @@ export default function Dashboard() {
                         }}
                     />
                 </div>
-                
-                <div className="total-values-container">
-                    {/* <AnimatedNumberComp value={totalExpenseValue} name={"Wydatki"} />
-                    <AnimatedNumberComp value={totalIncomeValue} name={"Przychody"} /> */}
-                    <div className="month-status-container">
-                        <h3>Status miesiąca</h3>
-                        <span className="month-status-plus">+</span>
-                        <SlotCounter value={monthStatus} />
-                        <span className="animated-number-currency"> zł</span>
-                    </div>
+                <div className="chart-container">
+                    <h3>Przychody</h3>
+                    <Pie
+                        options={{
+                            plugins: {
+                                legend: {
+                                    position: "right",
+                                    align: "start",
+                                },
+                            },
+                        }}
+                        data={{
+                            labels: Array.from(incomeCategoriesValue.keys()),
+                            datasets: [
+                                {
+                                    backgroundColor: [
+                                        "rgb(30, 136, 229)",
+                                        "rgb(229, 57, 53)",
+                                        "rgb(67,160,71)",
+                                        "rgb(253,216,53)",
+                                        "rgb(142,36,170)",
+                                        "rgb(251,140,0)",
+                                        "rgb(3,155,229)",
+                                        "rgb(216,27,96)",
+                                    ],
+                                    label: "Suma",
+                                    data: Array.from(incomeCategoriesValue.values()),
+                                    // tu powinny być wydatki na kategorie
+                                    borderWidth: 0,
+                                },
+                            ],
+                        }}
+                    />
                 </div>
             </div>
         </div>
