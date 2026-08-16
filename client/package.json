@@ -10,14 +10,23 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@base-ui/react": "^1.7.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
     "@exchange/types": "file:../types",
+    "@mui/icons-material": "^9.3.1",
+    "@mui/material": "^9.3.1",
+    "@mui/x-date-pickers": "^9.11.0",
     "chart.js": "^4.5.1",
+    "dayjs": "^1.11.21",
     "dotenv": "^17.4.2",
     "mongodb": "^7.5.0",
     "react": "^19.2.7",
     "react-chartjs-2": "^5.3.1",
     "react-dom": "^19.2.7",
+    "react-icons": "^5.7.0",
     "react-router": "^8.2.0",
+    "react-select": "^5.10.2",
     "react-slot-counter": "^3.3.3"
   },
   "devDependencies": {

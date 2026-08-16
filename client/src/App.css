@@ -110,7 +110,6 @@
     transform: translateX(-50%);
     font-weight: bold;
 }
-.
 .green {
     color: green;
 }
@@ -175,4 +174,104 @@
 .total-status-container .total-status-currency {
     position: relative;
     top: 1px;
+}
+
+/* EXPENSES PAGE */
+
+.expenses-container {
+    width: 80%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+}
+.expenses-container h2 {
+    padding: 20px;
+}
+
+/* TRANSACTIONS-TABLE */
+.table-container {
+    background-color: #fff;
+    width: 50%;
+    box-shadow: 5px 5px 10px 0px rgba(0, 0, 0, 0.25);
+    border-radius: 20px;
+    padding: 20px;
+}
+.transaction-table {
+    width: 100%;
+    border-collapse: collapse;
+
+}
+.table-sg {
+    text-align: center;
+}
+.transaction-table thead {
+    text-align: center;
+}
+.transaction-table thead tr th {
+    border-bottom: 1px solid black;
+    padding: 5px 0;
+}
+.transaction-table tbody tr:nth-child(2n) {
+    padding: 5px;
+    background-color: #dcdcdc;
+}
+.transaction-table tbody tr td {
+    padding: 5px;
+    text-align: center;
+}
+
+
+.actions-cell {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+}
+
+
+/* TRANSACTION EDITOR */
+.transaction-window {
+    position: fixed;
+    background-color: #fff;
+    width: 50%;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 50px;
+    border-radius: 30px;
+    box-shadow: 5px 5px 10px 0px rgba(0, 0, 0, 0.25);
+}
+
+.transaction-form {
+    width: 80%;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+}
+.transaction-form > * {
+    margin: 50px;
+}
+
+#label-category {
+    top: 10px;
+    left: -10px;
+}
+
+.close-transaction-icon {
+    position: relative;
+    top: -30px;
+    left: -20px;
+}
+
+.transaction-window h2 {
+    text-align: center;
+    position: relative;
+    top: -50px;
+}
+
+.edit-transaction-save-button {
+    position: relative;
+    top: 10px;
+    left: 90%;
+    transform: translateX(-50%);
+    background-color: #42a5f5;
 }

@@ -2,8 +2,17 @@
 import { BrowserRouter, NavLink, Route, Routes } from "react-router";
 import "./App.css";
 import Dashboard from "./pages/Dashboard";
+import ExpensesPage from "./pages/Expenses";
+import type { IApiService } from "./services/apiService/IApiService";
+import { ApiService } from "./services/apiService/apiService";
+export interface PageProps {
+    apiService: IApiService
+}
 
 export default function App() {
+    const url = '127.0.0.1';
+    const port = 5050;
+    const apiService = new ApiService(url, port)
     return (
         <BrowserRouter>
             <div className="top">
@@ -12,13 +21,14 @@ export default function App() {
                     <NavLink to="/" className="top-nav-link">
                         Podsumowanie
                     </NavLink>
-                    <NavLink to="gowno" className="top-nav-link">
-                        Gowno
+                    <NavLink to="expenses" className="top-nav-link">
+                        Wydatki
                     </NavLink>
                 </nav>
             </div>
             <Routes>
                 <Route path="/" element={<Dashboard />} />
+                <Route path="/expenses" element={<ExpensesPage apiService={apiService} />} />
             </Routes>
         </BrowserRouter>
     );

@@ -182,6 +182,7 @@ app.delete("/expense", async (req, res) => {
         const id = new ObjectId(queryId);
         await expenseService.removeExpense(id);
 
+        console.log(`removing expense ${id} successfull`);
         res.sendStatus(200);
     } catch (err) {
         if (err instanceof ValidationError) {
@@ -261,14 +262,14 @@ app.put("/expense", async (req, res) => {
             throw new RequestError("Wrong content-type header");
         }
         const data = req.body;
-        if (!data.id || !data.value || !data.date) {
+        if (!data._id || !data.value || !data.date) {
             throw new RequestError("At least one of required values is missing");
         }
         const cat = data.category ?? "";
         const desc = data.description ?? "";
 
         const expenseToUpdate: WithId<Expense> = {
-            _id: data.id,
+            _id: data._id,
             value: data.value,
             date: data.date,
             category: cat,
@@ -325,14 +326,14 @@ app.put("/income", async (req, res) => {
             throw new RequestError("Wrong content-type header");
         }
         const data = req.body;
-        if (!data.id || !data.value || !data.date) {
+        if (!data._id || !data.value || !data.date) {
             throw new RequestError("At least one of required values is missing");
         }
         const cat = data.category ?? "";
         const desc = data.description ?? "";
 
         const incomeToUpdate: WithId<Expense> = {
-            _id: data.id,
+            _id: data._id,
             value: data.value,
             date: data.date,
             category: cat,
