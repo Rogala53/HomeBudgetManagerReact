@@ -1,4 +1,5 @@
 export const expensesCategoriesDictionary: Map<string, string> = new Map([
+    ['null', '----'],
     ['Food', 'Jedzenie'],
     ['Bills', 'Rachunki'],
     ['Entertainment', 'Rozrywka'],
@@ -11,8 +12,10 @@ export const expensesCategoriesDictionary: Map<string, string> = new Map([
 
 
 export const incomesCategoriesDictionary: Map<string, string> = new Map([
+    ['null', '----'],
     ['Work', 'Praca',],
-    ['Sale', 'Sprzedaż']
+    ['Sale', 'Sprzedaż'],
+    ['Other', 'Inne']
 ]);
 
 

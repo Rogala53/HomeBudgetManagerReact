@@ -1,10 +1,9 @@
-import type { WithId, ObjectId } from "mongodb";
-import type { Transaction } from "@exchange/types"
+import type { Transaction } from "../types"
 import TransactionRow from "./TransactionRow";
 
 export interface TransactionTableProps {
-    transactions: WithId<Transaction>[];
-    handleDelete(_id: ObjectId): Promise<void>,
+    transactions: Transaction[];
+    handleDelete(_id: string): Promise<void>,
     handleEdit(transaction: Transaction): void
 }
 

@@ -1,12 +1,11 @@
-import type { WithId, ObjectId } from "mongodb";
-import type { Transaction } from "@exchange/types";
+import type { Transaction } from "../types";
 import { CgDetailsMore } from "react-icons/cg";
 import { RiDeleteBin7Fill } from "react-icons/ri";
 import { translateExpenseCategory } from "../categoriesDictionary";
 
 interface TransactionRowProps {
-    transaction: WithId<Transaction>,
-    handleDelete(_id: ObjectId): Promise<void>,
+    transaction: Transaction,
+    handleDelete(_id: string): Promise<void>,
     handleEdit(transaction: Transaction): void
 }
 

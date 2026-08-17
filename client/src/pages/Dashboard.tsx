@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
-import type { Income, Expense } from "@exchange/types";
+import type { Transaction } from "../types";
 // import { expenseCategories, incomeCategories } from "../types";
 import { ApiService } from "../services/apiService/apiService";
-import type { WithId } from "mongodb";
-import { AnimatedNumberComp } from "../components/AnimatedNumber";
 import {
     Legend,
     Title,
@@ -30,8 +28,8 @@ const formatNumber = (num: number) => {
 
 export default function Dashboard() {
     const [isLoading, setIsLoading] = useState(true);
-    const [incomes, setIncomes] = useState<WithId<Income>[]>([]);
-    const [expenses, setExpenses] = useState<WithId<Expense>[]>([]);
+    const [incomes, setIncomes] = useState<Transaction[]>([]);
+    const [expenses, setExpenses] = useState<Transaction[]>([]);
 
     useEffect(() => {
         document.title = "Dashboard";

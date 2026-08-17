@@ -4,7 +4,8 @@
     display: flex;
     background-color: #fff;
     padding-top: 10px;
-    padding-bottom: 25px;
+    padding-bottom: 30px;
+    box-shadow: 5px 5px 10px 0px rgba(0, 0, 0, 0.25);
 }
 .top h2 {
     margin-top: 10px;
@@ -196,6 +197,7 @@
     box-shadow: 5px 5px 10px 0px rgba(0, 0, 0, 0.25);
     border-radius: 20px;
     padding: 20px;
+    margin: 20px;
 }
 .transaction-table {
     width: 100%;
@@ -274,4 +276,11 @@
     left: 90%;
     transform: translateX(-50%);
     background-color: #42a5f5;
+}
+
+
+
+.error {
+    text-align: center;
+    color: red;
 }

@@ -1,9 +1,12 @@
-import type { Expense } from "@exchange/types";
+import type { Transaction } from "../../types";
 import type { Values } from "../../types";
-import type { ObjectId } from "mongodb";
 
 export interface IApiService {
     getValues(): Promise<Values>;
-    deleteExpense(_id: ObjectId): Promise<void>;
-    updateExpense(expense: Expense): Promise<void>;
+    deleteExpense(_id: string): Promise<void>;
+    updateExpense(expense: Transaction): Promise<void>;
+    addExpense(expense: Transaction): Promise<void>;
+    deleteIncome(_id: string): Promise<void>;
+    updateIncome(income: Transaction): Promise<void>;
+    addIncome(income: Transaction): Promise<void>;
 }

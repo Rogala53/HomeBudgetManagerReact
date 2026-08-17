@@ -1,20 +1,26 @@
-import type { Income, Expense } from "@exchange/types";
-import type { WithId } from "mongodb";
 
 export interface GetValuesDTO {
     incomes: {
         status: string,
-        value: WithId<Income>[]
+        value: []
     },
     expenses: {
         status: string,
-        value: WithId<Expense>[]
+        value: Transaction[]
     }
 }
 
 export interface Values {
-    incomes: WithId<Income>[],
-    expenses: WithId<Expense>[]
+    incomes: Transaction[],
+    expenses: Transaction[]
+}
+
+export interface Transaction {
+    _id: string;
+    value: number,
+    date: Date,
+    category: string,
+    description: string
 }
 
 // export const expenseCategories = [

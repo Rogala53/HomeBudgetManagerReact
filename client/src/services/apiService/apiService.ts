@@ -1,7 +1,5 @@
-import type { Income, Expense } from "@exchange/types";
-import type { Values, GetValuesDTO } from "../../types";
+import type { Transaction, Values, GetValuesDTO } from "../../types";
 import type { IApiService } from "./IApiService";
-import type { WithId, ObjectId } from "mongodb";
 
 export class ApiService implements IApiService {
     private readonly url: string;
@@ -12,8 +10,8 @@ export class ApiService implements IApiService {
     }
 
     async getValues(): Promise<Values> {
-        let incomes: WithId<Income>[] = [];
-        let expenses: WithId<Expense>[] = [];
+        let incomes: Transaction[] = [];
+        let expenses: Transaction[] = [];
         try {
             const preparedUrl = `http://${this.url}:${this.port}/values`;
             const response = await fetch(preparedUrl, {
@@ -43,8 +41,26 @@ export class ApiService implements IApiService {
             expenses: expenses,
         };
     }
+    async addExpense(expense: Transaction): Promise<void> {
+        const expenseWithNoId = {
+            'category': expense.category,
+            'date': expense.date.getTime(),
+            'description': expense.description,
+            'value': expense.value
+        }
+        const res = await fetch (`http://${this.url}:${this.port}/expense`, {
+            method: "POST",
+            body: JSON.stringify(expenseWithNoId),
+            headers: {
+                'content-type': 'application/json'
+            }
+        });
 
-    async deleteExpense(_id: ObjectId): Promise<void> {
+        if (!res.ok) {
+            throw new Error('Something wrong');
+        }
+    }
+    async deleteExpense(_id: string): Promise<void> {
         const res = await fetch(`http://${this.url}:${this.port}/expense?id=${_id}`, {
             method: "DELETE"
         });
@@ -56,7 +72,7 @@ export class ApiService implements IApiService {
         }
     }
 
-    async updateExpense(expense: Expense): Promise<void> {
+    async updateExpense(expense: Transaction): Promise<void> {
         console.log(JSON.stringify(expense));
         const res = await fetch(`http://${this.url}:${this.port}/expense`, {
             headers: {
@@ -64,6 +80,51 @@ export class ApiService implements IApiService {
             },
             method: "PUT",
             body: JSON.stringify(expense)
+        });
+
+        if (!res.ok) {
+            throw new Error('Something wrong');
+        }
+    }
+    async addIncome(income: Transaction): Promise<void> {
+        const incomeWithNoId = {
+            'category': income.category,
+            'date': income.date.getTime(),
+            'description': income.description,
+            'value': income.value
+        }
+        const res = await fetch (`http://${this.url}:${this.port}/income`, {
+            method: "POST",
+            body: JSON.stringify(incomeWithNoId),
+            headers: {
+                'content-type': 'application/json'
+            }
+        });
+
+        if (!res.ok) {
+            throw new Error('Something wrong');
+        }
+    }
+    async deleteIncome(_id: string): Promise<void> {
+        const res = await fetch(`http://${this.url}:${this.port}/income?id=${_id}`, {
+            method: "DELETE"
+        });
+
+        if (res.status === 400) {
+            throw new Error("Validation error");
+        } else if (res.status === 500) {
+            throw new Error("Something went wrong, try again later");
+        }
+    }
+
+    async updateIncome(income: Transaction): Promise<void> {
+        
+        const res = await fetch(`http://${this.url}:${this.port}/income`, {
+            headers: {
+                'content-type': 'application/json'
+            },
+            method: "PUT",
+            body: JSON.stringify(income)
         });
 
         if (!res.ok) {
